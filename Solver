@@ -1,0 +1,531 @@
+import random
+
+class rubikscube:
+
+    #face 0 - front
+    #face 1 - right
+    #face 2 - back
+    #face 3 - left
+    #face 4 - top
+    #face 5 - bottm
+
+    #Y-axis 1-3 top-to-bottom
+    #X-axis 1-3 left-to-right
+    #Z-axis 1-3 front-to-back
+
+    #row is right to left
+    #column up to down
+    #top left is 0,0
+    #x is row then y is column (x,y)
+
+    #white - 1
+    #yellow - 2
+    #blue - 3
+    #green - 4
+    #orange - 5
+    #red - 6
+
+    def __init__(self):
+        self.faces = []
+        for color in ["W","O","Y","R","G","B"]:
+            self.faces.append([[color for _ in range(3)] for _ in range(3)])
+       
+
+
+    def randomize_faces_test(self):
+        self.faces = []
+        colors = ["W","O","Y","R","B","G"]
+        for _ in range(6):
+            self.faces.append([[colors[random.randint(0,6) - 1] for _ in range(3)] for _ in range(3)])
+   
+   
+    def print_faces(self):
+        for i in range(6):
+            print(f"Face {i}")
+            for j in range(3):
+                print(self.faces[i][j])
+
+    def spin_face(self, f_num, direction = "right"):
+        f = self.faces[f_num]
+        new_face = [['X' for _ in range(3)] for _ in range(3)]
+        new_face[1][1] = f[1][1]
+        if direction == "right":
+            new_face[0][2] = f[0][0]
+            new_face[2][2] = f[0][2]
+            new_face[2][0] = f[2][2]
+            new_face[0][0] = f[2][0]
+            new_face[0][1] = f[1][0]
+            new_face[1][2] = f[0][1]
+            new_face[2][1] = f[1][2]
+            new_face[1][0] = f[2][1]
+        else:
+            new_face[0][0] = f[0][2]
+            new_face[0][2] = f[2][2]
+            new_face[2][2] = f[2][0]
+            new_face[2][0] = f[0][0]
+            new_face[1][0] = f[0][1]
+            new_face[0][1] = f[1][2]
+            new_face[1][2] = f[2][1]
+            new_face[2][1] = f[1][0]
+        self.faces[f_num] = new_face
+           
+    def rotate(self, rotation):
+        if rotation == "Y1L":
+            self.spin_face(4)
+            temp_row = self.faces[0][0]
+            self.faces[0][0] = self.faces[1][0]
+            self.faces[1][0] = self.faces[2][0]
+            self.faces[2][0] = self.faces[3][0]
+            self.faces[3][0] = temp_row
+        elif rotation == "Y1R":
+            self.spin_face(4, "left")
+            temp_row = self.faces[0][0]
+            self.faces[0][0] = self.faces[3][0]
+            self.faces[3][0] = self.faces[2][0]
+            self.faces[2][0] = self.faces[1][0]
+            self.faces[1][0] = temp_row
+        elif rotation == "Y2L":
+            temp_row = self.faces[0][1]
+            self.faces[0][1] = self.faces[1][1]
+            self.faces[1][1] = self.faces[2][1]
+            self.faces[2][1] = self.faces[3][1]
+            self.faces[3][1] = temp_row
+        elif rotation == "Y2R":
+            temp_row = self.faces[0][1]
+            self.faces[0][1] = self.faces[3][1]
+            self.faces[3][1] = self.faces[2][1]
+            self.faces[2][1] = self.faces[1][1]
+            self.faces[1][1] = temp_row
+        elif rotation == "Y3L":
+            self.spin_face(5, "left")
+            temp_row = self.faces[0][2]
+            self.faces[0][2] = self.faces[1][2]
+            self.faces[1][2] = self.faces[2][2]
+            self.faces[2][2] = self.faces[3][2]
+            self.faces[3][2] = temp_row
+        elif rotation == "Y3R":
+            self.spin_face(5)
+            temp_row = self.faces[0][2]
+            self.faces[0][2] = self.faces[3][2]
+            self.faces[3][2] = self.faces[2][2]
+            self.faces[2][2] = self.faces[1][2]
+            self.faces[1][2] = temp_row
+        elif rotation == "X1U":
+            #temp = f0c0
+            #f0c0 = f5c0
+            #f5c0 = f2c2
+            #f2c2 = f4c0
+            #f4c0 = temp
+            self.spin_face(3, "left")
+            temp_col = [self.faces[0][i][0] for i in range(3)]
+            for i in range(3):
+                self.faces[0][i][0] = self.faces[5][i][0]
+            for i in range(3):
+                self.faces[5][i][0] = self.faces[2][2 - i][2]
+            for i in range(3):
+                self.faces[2][2 - i][2] = self.faces[4][i][0]
+            for i in range(3):
+                self.faces[4][i][0] = temp_col[i]
+        elif rotation == "X1D":
+            #temp = f0c0
+            #f0c0 = f4c0
+            #f4c0 = f2c2
+            #f2c2 = f5c0
+            #f5c0 = temp
+            self.spin_face(3)
+            temp_col = [self.faces[0][i][0] for i in range(3)]
+            for i in range(3):
+                self.faces[0][i][0] = self.faces[4][i][0]
+            for i in range(3):
+                self.faces[4][i][0] = self.faces[2][2 - i][2]
+            for i in range(3):
+                self.faces[2][2 - i][2] = self.faces[5][i][0]
+            for i in range(3):
+                self.faces[5][i][0] = temp_col[i]
+        elif rotation == "X2U":
+            temp_col = [self.faces[0][i][1] for i in range(3)]
+            for i in range(3):
+                self.faces[0][i][1] = self.faces[5][i][1]
+            for i in range(3):
+                self.faces[5][i][1] = self.faces[2][2 - i][1]
+            for i in range(3):
+                self.faces[2][2 - i][1] = self.faces[4][i][1]
+            for i in range(3):
+                self.faces[4][i][1] = temp_col[i]
+        elif rotation == "X2D":
+            temp_col = [self.faces[0][i][1] for i in range(3)]
+            for i in range(3):
+                self.faces[0][i][1] = self.faces[4][i][1]
+            for i in range(3):
+                self.faces[4][i][1] = self.faces[2][2 - i][1]
+            for i in range(3):
+                self.faces[2][2 - i][1] = self.faces[5][i][1]
+            for i in range(3):
+                self.faces[5][i][1] = temp_col[i]
+        elif rotation == "X3U":
+            #temp = f0c0
+            #f0c0 = f5c0
+            #f5c0 = f2c2
+            #f2c2 = f4c0
+            #f4c0 = temp
+            self.spin_face(1)
+            temp_col = [self.faces[0][i][2] for i in range(3)]
+            for i in range(3):
+                self.faces[0][i][2] = self.faces[5][i][2]
+            for i in range(3):
+                self.faces[5][i][2] = self.faces[2][2 - i][0]
+            for i in range(3):
+                self.faces[2][2 - i][0] = self.faces[4][i][2]
+            for i in range(3):
+                self.faces[4][i][2] = temp_col[i]
+        elif rotation == "X3D":
+            #temp = f0c0
+            #f0c0 = f4c0
+            #f4c0 = f2c2
+            #f2c2 = f5c0
+            #f5c0 = temp
+            self.spin_face(1, "left")
+            temp_col = [self.faces[0][i][2] for i in range(3)]
+            for i in range(3):
+                self.faces[0][i][2] = self.faces[4][i][2]
+            for i in range(3):
+                self.faces[4][i][2] = self.faces[2][2 - i][0]
+            for i in range(3):
+                self.faces[2][2 - i][0] = self.faces[5][i][2]
+            for i in range(3):
+                self.faces[5][i][2] = temp_col[i]
+        elif rotation == "Z1CW":
+            #rotate face
+            #temp = top - bottom row
+            #
+            self.spin_face(0)
+            temp_col = [self.faces[4][2][i] for i in range(3)]
+            for i in range(3):
+                self.faces[4][2][i] = self.faces[3][2-i][2]
+            for i in range(3):
+                self.faces[3][i][2] = self.faces[5][0][i]
+            for i in range(3):
+                self.faces[5][0][i] = self.faces[1][2-i][0]
+            for i in range(3):
+                self.faces[1][i][0] = temp_col[i]
+        elif rotation == "Z1CCW":
+            self.spin_face(0, "left")
+            temp_col = [self.faces[4][2][i] for i in range(3)]
+            for i in range(3):
+                self.faces[4][2][i] = self.faces[1][i][0]
+            for i in range(3):
+                self.faces[1][2-i][0] = self.faces[5][0][i]
+            for i in range(3):
+                self.faces[5][0][i] = self.faces[3][i][2]
+            for i in range(3):
+                self.faces[3][2-i][2] = temp_col[i]
+        elif rotation == "Z2CW":
+            temp_col = [self.faces[4][1][i] for i in range(3)]
+            for i in range(3):
+                self.faces[4][1][i] = self.faces[3][2-i][1]
+            for i in range(3):
+                self.faces[3][i][1] = self.faces[5][1][i]
+            for i in range(3):
+                self.faces[5][1][i] = self.faces[1][2-i][1]
+            for i in range(3):
+                self.faces[1][i][1] = temp_col[i]
+        elif rotation == "Z2CCW":
+            temp_col = [self.faces[4][1][i] for i in range(3)]
+            for i in range(3):
+                self.faces[4][1][i] = self.faces[1][i][1]
+            for i in range(3):
+                self.faces[1][2-i][1] = self.faces[5][1][i]
+            for i in range(3):
+                self.faces[5][1][i] = self.faces[3][i][1]
+            for i in range(3):
+                self.faces[3][2-i][1] = temp_col[i]
+        elif rotation == "Z3CCW":
+            self.spin_face(2, "left")
+            temp_col = [self.faces[4][0][i] for i in range(3)]
+            for i in range(3):
+                self.faces[4][0][i] = self.faces[3][2-i][0]
+            for i in range(3):
+                self.faces[3][i][0] = self.faces[5][2][i]
+            for i in range(3):
+                self.faces[5][2][i] = self.faces[1][2-i][2]
+            for i in range(3):
+                self.faces[1][i][2] = temp_col[i]
+        elif rotation == "Z3CW":
+            self.spin_face(2)
+            temp_col = [self.faces[4][0][i] for i in range(3)]
+            for i in range(3):
+                self.faces[4][0][i] = self.faces[1][i][2]
+            for i in range(3):
+                self.faces[1][2-i][2] = self.faces[5][2][i]
+            for i in range(3):
+                self.faces[5][2][i] = self.faces[3][i][0]
+            for i in range(3):
+                self.faces[3][2-i][0] = temp_col[i]
+        elif rotation == 'insert1':
+            self.rotate('X3U')
+            self.rotate('Z3CW')
+            self.rotate('X3D')
+            self.rotate('Z3CCW')
+        elif rotation == 'insert1r':
+            self.rotate('Z3CW')
+            self.rotate('X3U')
+            self.rotate('Z3CCW')
+            self.rotate('X3D')
+        elif rotation == 'insert2':
+            self.rotate('X1U')
+            self.rotate('Z3CCW')
+            self.rotate('X1D')
+            self.rotate('Z3CW')
+        elif rotation == 'insert2r':
+            self.rotate('Z3CCW')
+            self.rotate('X1U')
+            self.rotate('Z3CW')
+            self.rotate('X1D')
+        elif rotation == 'insert3':
+            self.rotate('X3D')
+            self.rotate('Z3CCW')
+            self.rotate('X3U')
+            self.rotate('Z3CW')
+        elif rotation == 'insert3r':
+            self.rotate('Z3CCW')
+            self.rotate('X3D')
+            self.rotate('Z3CW')
+            self.rotate('X3U')
+        elif rotation == 'insert4':
+            self.rotate('X1D')
+            self.rotate('Z3CW')
+            self.rotate('X1U')
+            self.rotate('Z3CCW')
+        elif rotation == 'insert4r':
+            self.rotate('Z3CW')
+            self.rotate('X1D')
+            self.rotate('Z3CCW')
+            self.rotate('X1U')
+        else:
+            ## Have to do 18 cases here..
+            raise Exception("Invalid rotation")
+
+   
+    def scramble(self, i):
+        turns = ["Y1L", "Y1R","Y3L","Y3R", "X1D", "X1U","X3D","X3U", "Z1CW","Z1CCW","Z3CCW","Z3CW"]
+        for _ in range (i):
+            self.rotate(turns[random.randint(0, len(turns)-1)])
+
+    def maxColor(self, face):
+        count = [0,0,0,0,0,0]
+        for i in range (3):
+            for j in range (3):
+                f = self.faces[face][i][j]
+                if (f == 'W'):
+                    count[0]+=1
+                elif(f == 'Y'):
+                    count[1]+=1
+                elif(f == 'B'):
+                    count[2]+=1
+                elif(f == 'G'):
+                    count[3]+=1
+                elif(f == 'O'):
+                    count[4]+=1
+                else:
+                    count[5]+=1
+           
+        largest = 0
+        lc = 0
+        for k in range (len(count)):
+            if (count[k] > lc):
+                largest = k
+                lc = count[k]
+        return (largest, lc)
+
+    def maxColorbetter(self, face):
+        count = 0
+        middle = self.faces[face][1][1]
+        for i in range (3):
+            for j in range (3):
+               
+                if (middle == self.faces[face][i][j]):
+                    count +=1
+        return count
+           
+    def score(self):
+        total = 0
+        for i in range (6):
+            total = total + self.maxColorbetter(i)
+       
+        return (total/6.0)
+
+
+    def sampleScore(self):
+        turns = ["Y1L", "Y1R","Y3L","Y3R", "X1D", "X1U","X3D","X3U", "Z1CW", "Z1CCW","Z3CCW","Z3CW"]
+        reverse = ["Y1R", "Y1L","Y3R","Y3L", "X1U", "X1D","X3U","X3D", "Z1CCW","Z1CW","Z3CW","Z3CCW"]
+        scores = []
+        for i in range (12):
+            self.rotate(turns[i])
+            scores.append(self.score())
+            self.rotate(reverse[i])
+        return scores
+
+   
+    def simpleSolve(self):
+        iterations = 0
+        turns = ["Y1L", "Y1R","Y3L","Y3R", "X1D", "X1U","X3D","X3U", "Z1CW","Z1CCW","Z3CCW","Z3CW"]
+        while(self.score() != 9):
+            print(iterations)
+            print("Score:" + str(self.score()))
+            iterations += 1
+            scores = self.sampleScore()
+            largest = 0
+            lc = 0
+            for k in range (len(scores)):
+                if (scores[k] > lc):
+                    largest = k
+                    lc = scores[k]
+            self.rotate(turns[largest])
+           
+        print("Solved")
+
+    def ComplexsampleScore(self, visited):
+        turns = ["Y1L", "Y1R", "Y3L","Y3R", "X1D", "X1U","X3D","X3U", "Z1CW","Z1CCW","Z3CCW","Z3CW"]
+        reverse = ["Y1R", "Y1L","Y3R","Y3L", "X1U", "X1D","X3U","X3D", "Z1CCW","Z1CW","Z3CW","Z3CCW"]
+        scores = []
+        for i in range (12):
+            self.rotate(turns[i])
+            if (self.toString() in visited):
+                scores.append(0)
+            else:
+                scores.append(self.crossScore())
+            self.rotate(reverse[i])
+        return scores
+
+    def ComplexsampleScore2(self, visited):
+        turns = ["insert1","Z3CCW","Z3CW", "insert2", "insert3", "insert4"]
+        reverse = ["insert1r","Z3CW","Z3CCW", "insert2r", "insert3r", "insert4r"]
+        scores = []
+        for i in range (6):
+            self.rotate(turns[i])
+            if (self.toString() in visited):
+                scores.append(0)
+            else:
+                scores.append(self.F2Lscore())
+            self.rotate(reverse[i])
+        return scores
+
+   
+
+    def LessSimpleSolve(self):
+        visited = set()
+        iterations = 0
+        turns = ["Y1L", "Y1R","Y3L","Y3R", "X1D", "X1U","X3D","X3U", "Z1CW","Z1CCW","Z3CCW","Z3CW"]
+        while(self.crossScore() != 8):
+            visited.add(self.toString())
+            if iterations % 100 == 0:
+                print(iterations)
+                print("Score:" + str(self.crossScore()))
+            iterations += 1
+            scores = self.ComplexsampleScore(visited)
+            largest = random.randint(0,len(turns)-1)
+            lc = 0
+            for k in range (len(scores)):
+                if (scores[k] > lc):
+                    largest = k
+                    lc = scores[k]
+            self.rotate(turns[largest])
+        print("Solved")
+        visited = set()
+        turns1 = ["insert1","Z3CCW","Z3CW", 'insert2', 'insert3', 'insert4']
+        while(self.F2Lscore() != 4):
+            visited.add(self.toString())
+            if iterations % 100 == 0:
+                print(iterations)
+                print("Score:" + str(self.F2Lscore()))
+            iterations += 1
+            scores = self.ComplexsampleScore2(visited)
+            largest = random.randint(0,len(turns1)-1)
+            lc = 0
+            for k in range (len(scores)):
+                if (scores[k] > lc):
+                    largest = k
+                    lc = scores[k]
+            self.rotate(turns1[largest])
+        print('Solved')
+           
+
+
+    def crossScore(self):
+        center = self.faces[0][1][1]
+        score = 0
+        if (center == self.faces[0][1][0]):
+            score += 1
+        if (center == self.faces[0][0][1]):
+            score += 1
+        if (center == self.faces[0][2][1]):
+            score += 1
+        if (center == self.faces[0][1][2]):
+            score += 1
+
+        if (self.faces[1][1][0] == self.faces[1][1][1]):
+            score += 1
+        if (self.faces[3][1][2] == self.faces[3][1][1]):
+            score += 1
+        if (self.faces[4][2][1] == self.faces[4][1][1]):
+            score += 1
+        if (self.faces[5][0][1] == self.faces[5][1][1]):
+            score += 1
+
+        return score
+
+
+    def insert(self):  
+        self.rotate('X3U')
+        self.rotate('Z3CW')
+        self.rotate('X3D')
+        self.rotate('Z3CCW')
+       
+    def F2Lscore(self):
+        center = self.faces[0][1][1]
+        score = 0
+        if (center == self.faces[0][0][2]):
+            score += 1
+        if (center == self.faces[0][0][0]):
+            score += 1
+        if (center == self.faces[0][2][2]):
+            score += 1
+        if (center == self.faces[0][2][0]):
+            score += 1
+        return score
+   
+   
+   
+    def CFOP(self):
+        pass
+   
+    def toString(self):
+        result = ''
+        for i in range (6):
+            for j in range (3):
+                for k in range (3):
+                    f = self.faces[i][j][k]
+                    result += f
+        return result
+
+           
+
+       
+a = rubikscube()
+#a.randomize_faces_test()
+a.scramble(7)
+a.print_faces()
+#a.maxColorbetter(1)
+#a.toString()
+a.LessSimpleSolve()
+a.print_faces()
+
+#a.scramble()
+#How do we name the different rotations.. (0..17)
+#Y1L Y1R
+#Y2
+#Y3
+
+#X1 X2 X3
+
+#Z1 Z2 Z3
