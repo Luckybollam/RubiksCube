@@ -32,8 +32,12 @@ On 20 random 7-move scrambles, the solver finished the first layer within 10 sec
 
 ## Running it
 
+Requires Python 3. There are no other dependencies.
+
 ```bash
-python Solver/<file>.py
+git clone https://github.com/Luckybollam/RubiksCube.git
+cd RubiksCube
+python solver.py
 ```
 
 The script scrambles a cube with 7 random turns, prints every face, solves the first layer, then prints the faces again.
